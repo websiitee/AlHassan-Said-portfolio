@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Al Hassan Said — Environmental Specialist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* ============ RESET & TOKENS ============ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg: #08070d;
+  --bg-alt: #0d0b17;
+  --indigo: #4b3cf0;
+  --indigo-deep: #241a63;
+  --pink: #ff2d78;
+  --cyan: #23e6cf;
+  --amber: #ffb238;
+  --text: #f2f0fa;
+  --muted: #9a93b5;
+  --muted-dim: #6b6485;
+  --card: rgba(255,255,255,0.035);
+  --card-border: rgba(255,255,255,0.09);
+  --font-head: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-body);
+  overflow-x:hidden;
+  cursor:none;
+  position:relative;
+}
+a{color:inherit;text-decoration:none;}
+ul{list-style:none;}
+img{max-width:100%;display:block;}
+section{position:relative;z-index:2;padding:140px 8vw;}
+.section-inner{max-width:1180px;margin:0 auto;}
+
+/* ============ SCROLLBAR ============ */
+::-webkit-scrollbar{width:10px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{
+  background:linear-gradient(180deg,var(--pink),var(--indigo),var(--cyan));
+  border-radius:10px;
+  border:2px solid var(--bg);
+}
+
+/* ============ NOISE OVERLAY ============ */
+.noise{
+  position:fixed;inset:0;z-index:5;pointer-events:none;
+  opacity:.035;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============ CANVAS ============ */
+#particle-canvas{position:fixed;inset:0;z-index:0;background:
+  radial-gradient(ellipse at 20% 10%, rgba(75,60,240,0.18), transparent 55%),
+  radial-gradient(ellipse at 85% 30%, rgba(255,45,120,0.12), transparent 50%),
+  radial-gradient(ellipse at 50% 90%, rgba(35,230,207,0.10), transparent 55%),
+  var(--bg);
+}
+
+/* ============ CURSOR ============ */
+.cursor-dot,.cursor-ring{
+  position:fixed;top:0;left:0;pointer-events:none;z-index:9999;
+  border-radius:50%;transform:translate(-50%,-50%);
+}
+.cursor-dot{
+  width:8px;height:8px;background:var(--cyan);
+  box-shadow:0 0 12px 2px var(--cyan), 0 0 24px 6px rgba(35,230,207,0.4);
+  transition:transform .1s ease;
+}
+.cursor-ring{
+  width:34px;height:34px;border:1.5px solid rgba(255,255,255,0.4);
+  transition:width .25s ease, height .25s ease, border-color .25s ease, background .25s ease;
+}
+.cursor-ring.active{
+  width:54px;height:54px;border-color:var(--pink);
+  background:rgba(255,45,120,0.08);
+}
+@media (hover:none), (pointer:coarse){
+  .cursor-dot,.cursor-ring{display:none;}
+  body{cursor:auto;}
+}
+
+/* ============ LOADER ============ */
+#loader{
+  position:fixed;inset:0;z-index:10000;
+  background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:22px;
+  transition:opacity .7s ease, visibility .7s ease;
+}
+#loader.hidden{opacity:0;visibility:hidden;}
+.loader-initials{
+  font-family:var(--font-head);font-weight:800;font-size:clamp(48px,10vw,84px);
+  background:linear-gradient(100deg,var(--pink),var(--amber),var(--cyan),var(--indigo));
+  background-size:300% auto;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:shimmer 2.4s linear infinite;
+  letter-spacing:2px;
+}
+.loader-bar-track{width:220px;height:3px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;}
+.loader-bar-fill{
+  height:100%;width:0%;border-radius:4px;
+  background:linear-gradient(90deg,var(--indigo),var(--pink),var(--cyan),var(--amber));
+  background-size:300% auto;
+  animation:loaderfill 2s ease forwards, shimmer 1.5s linear infinite;
+}
+.loader-sub{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--muted-dim);}
+@keyframes loaderfill{from{width:0%;}to{width:100%;}}
+@keyframes shimmer{0%{background-position:0% 50%;}100%{background-position:300% 50%;}}
+
+/* ============ NAVBAR ============ */
+#navbar{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 8vw;
+  background:rgba(10,9,18,0.5);
+  backdrop-filter:blur(16px) saturate(140%);
+  -webkit-backdrop-filter:blur(16px) saturate(140%);
+  border-bottom:1px solid rgba(255,255,255,0.06);
+  transform:translateY(-110%);
+  animation:navdrop .8s cubic-bezier(.2,.9,.25,1) .3s forwards;
+}
+@keyframes navdrop{to{transform:translateY(0);}}
+.nav-logo{font-family:var(--font-head);font-weight:700;font-size:19px;letter-spacing:.5px;}
+.nav-logo span{color:var(--pink);}
+.nav-links{display:flex;gap:36px;}
+.nav-links a{
+  position:relative;font-size:14px;font-weight:500;color:var(--muted);
+  padding-bottom:4px;transition:color .3s ease;
+}
+.nav-links a::after{
+  content:'';position:absolute;left:0;bottom:0;width:0;height:1.5px;
+  background:linear-gradient(90deg,var(--cyan),var(--pink));
+  transition:width .3s cubic-bezier(.2,.9,.25,1);
+}
+.nav-links a:hover{color:var(--text);}
+.nav-links a:hover::after{width:100%;}
+.nav-toggle{display:none;flex-direction:column;gap:5px;cursor:pointer;}
+.nav-toggle span{width:22px;height:2px;background:var(--text);}
+
+/* ============ SECTION HEADERS ============ */
+.eyebrow{
+  font-size:12px;letter-spacing:4px;text-transform:uppercase;
+  color:var(--cyan);font-weight:600;margin-bottom:14px;display:inline-block;
+}
+.section-title{
+  font-family:var(--font-head);font-weight:700;
+  font-size:clamp(30px,4.2vw,50px);line-height:1.1;margin-bottom:16px;
+}
+.section-desc{color:var(--muted);max-width:560px;font-size:15.5px;line-height:1.7;}
+
+/* ============ REVEAL ============ */
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .8s ease, transform .8s cubic-bezier(.2,.9,.25,1);}
+.reveal.left{transform:translateX(-50px);}
+.reveal.right{transform:translateX(50px);}
+.reveal.in{opacity:1;transform:translate(0,0);}
+
+/* ============ HERO ============ */
+#hero{
+  min-height:100vh;display:flex;align-items:center;padding-top:120px;
+}
+.hero-grid{
+  display:grid;grid-template-columns:1.15fr .85fr;gap:60px;align-items:center;width:100%;
+}
+.avail-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:7px 14px;border-radius:999px;
+  border:1px solid rgba(35,230,207,0.35);background:rgba(35,230,207,0.06);
+  font-size:12.5px;color:var(--cyan);margin-bottom:26px;font-weight:500;
+}
+.avail-dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px 2px var(--cyan);animation:pulse-dot 1.8s ease-in-out infinite;}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(1.3);}}
+
+.hero-name{
+  font-family:var(--font-head);font-weight:800;
+  font-size:clamp(44px,7.2vw,92px);line-height:1.02;letter-spacing:-1px;
+  margin-bottom:18px;
+  background:linear-gradient(110deg,var(--text) 20%,var(--cyan) 38%,var(--pink) 55%,var(--amber) 70%,var(--text) 88%);
+  background-size:260% auto;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:shimmer 6s linear infinite;
+}
+.hero-role{
+  font-size:clamp(16px,2vw,21px);color:var(--muted);font-weight:500;margin-bottom:14px;
+}
+.hero-role .accent{color:var(--pink);}
+.hero-text{color:var(--muted);max-width:520px;line-height:1.75;font-size:15px;margin-bottom:34px;}
+.cta-row{display:flex;gap:16px;flex-wrap:wrap;}
+.btn{
+  font-family:var(--font-body);font-weight:600;font-size:14.5px;
+  padding:14px 28px;border-radius:10px;cursor:none;
+  display:inline-flex;align-items:center;gap:8px;
+  transition:transform .3s cubic-bezier(.2,.9,.25,1), box-shadow .3s ease;
+}
+.btn-primary{
+  background:linear-gradient(100deg,var(--indigo),var(--pink));
+  color:#fff;border:none;box-shadow:0 8px 30px -8px rgba(255,45,120,0.5);
+}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 14px 34px -8px rgba(255,45,120,0.65);}
+.btn-ghost{
+  background:transparent;border:1px solid var(--card-border);color:var(--text);
+}
+.btn-ghost:hover{transform:translateY(-3px);border-color:var(--cyan);color:var(--cyan);}
+
+/* hero card */
+.hero-card-wrap{position:relative;display:flex;align-items:center;justify-content:center;height:440px;}
+.hero-orb{
+  position:absolute;width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(circle,rgba(75,60,240,0.55),rgba(255,45,120,0.25) 45%,transparent 72%);
+  filter:blur(30px);animation:orb-float 7s ease-in-out infinite;
+}
+@keyframes orb-float{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(10px,-16px) scale(1.06);}}
+.hero-ring{
+  position:absolute;width:260px;height:260px;border-radius:50%;
+  border:1.5px dashed rgba(255,255,255,0.25);
+  animation:spin 16s linear infinite;
+}
+.hero-ring.ring2{width:300px;height:300px;border-color:rgba(35,230,207,0.25);animation-direction:reverse;animation-duration:22s;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.hero-card{
+  position:relative;width:280px;padding:34px 26px;border-radius:22px;
+  background:linear-gradient(160deg,rgba(255,255,255,0.07),rgba(255,255,255,0.02));
+  border:1px solid var(--card-border);
+  backdrop-filter:blur(14px);
+  text-align:center;
+  animation:card-float 5s ease-in-out infinite;
+  box-shadow:0 30px 60px -20px rgba(0,0,0,0.6);
+}
+@keyframes card-float{0%,100%{transform:translateY(0) rotate(-1deg);}50%{transform:translateY(-14px) rotate(1deg);}}
+.card-avatar{
+  width:78px;height:78px;border-radius:50%;margin:0 auto 16px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-head);font-weight:700;font-size:26px;
+  background:linear-gradient(135deg,var(--indigo),var(--pink));
+  box-shadow:0 0 0 4px rgba(255,255,255,0.06), 0 0 30px -4px rgba(255,45,120,0.6);
+}
+.card-name{font-family:var(--font-head);font-weight:700;font-size:17px;margin-bottom:4px;}
+.card-role{font-size:12.5px;color:var(--muted);margin-bottom:22px;}
+.card-stats{display:flex;justify-content:space-between;border-top:1px solid var(--card-border);padding-top:18px;}
+.card-stats div{display:flex;flex-direction:column;gap:2px;}
+.stat-num{font-family:var(--font-head);font-weight:700;font-size:19px;color:var(--amber);}
+.stat-label{font-size:10px;color:var(--muted-dim);letter-spacing:.5px;}
+
+/* ============ MARQUEE ============ */
+.marquee-wrap{
+  padding:36px 0;border-top:1px solid var(--card-border);border-bottom:1px solid var(--card-border);
+  overflow:hidden;position:relative;margin-top:20px;
+}
+.marquee-wrap::before,.marquee-wrap::after{
+  content:'';position:absolute;top:0;bottom:0;width:100px;z-index:2;
+}
+.marquee-wrap::before{left:0;background:linear-gradient(90deg,var(--bg),transparent);}
+.marquee-wrap::after{right:0;background:linear-gradient(270deg,var(--bg),transparent);}
+.marquee-track{display:flex;gap:60px;white-space:nowrap;animation:marquee 32s linear infinite;width:max-content;}
+.marquee-track span{
+  font-family:var(--font-head);font-size:15px;color:var(--muted-dim);
+  letter-spacing:1px;display:flex;align-items:center;gap:60px;
+}
+.marquee-track span::after{content:'◆';color:var(--pink);font-size:10px;}
+@keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* ============ SKILLS ============ */
+.skills-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:40px;margin-top:56px;}
+.skill-group h3{font-family:var(--font-head);font-size:15px;color:var(--amber);margin-bottom:24px;letter-spacing:.5px;}
+.skill-item{margin-bottom:22px;}
+.skill-top{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:8px;color:var(--text);}
+.skill-top span:last-child{color:var(--muted-dim);}
+.skill-track{height:7px;border-radius:6px;background:rgba(255,255,255,0.06);overflow:hidden;position:relative;}
+.skill-fill{
+  height:100%;width:0%;border-radius:6px;position:relative;overflow:hidden;
+  background:linear-gradient(90deg,var(--indigo),var(--cyan));
+  transition:width 1.4s cubic-bezier(.2,.9,.25,1);
+}
+.skill-fill::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,0.6) 50%,transparent 80%);
+  transform:translateX(-120%);
+}
+.skill-fill.filled::after{animation:sweep 1.3s ease .4s 1;}
+@keyframes sweep{to{transform:translateX(120%);}}
+
+.chip-cloud{display:flex;flex-wrap:wrap;gap:12px;margin-top:60px;}
+.chip{
+  padding:9px 18px;border-radius:999px;font-size:13px;font-weight:500;
+  border:1px solid var(--card-border);background:var(--card);color:var(--muted);
+  transition:transform .3s cubic-bezier(.3,1.4,.5,1), color .3s ease, border-color .3s ease, background .3s ease;
+}
+.chip:nth-child(4n+1):hover{border-color:var(--pink);color:var(--pink);}
+.chip:nth-child(4n+2):hover{border-color:var(--cyan);color:var(--cyan);}
+.chip:nth-child(4n+3):hover{border-color:var(--amber);color:var(--amber);}
+.chip:nth-child(4n+4):hover{border-color:var(--indigo);color:#9d90ff;}
+.chip:hover{transform:translateY(-6px);background:rgba(255,255,255,0.06);}
+
+/* ============ EXPERIENCE / TIMELINE ============ */
+.timeline{position:relative;margin-top:56px;padding-left:40px;}
+.timeline::before{
+  content:'';position:absolute;left:6px;top:6px;bottom:6px;width:2px;
+  background:linear-gradient(180deg,var(--pink),var(--indigo),var(--cyan),var(--amber));
+  background-size:100% 300%;
+  animation:gradient-flow 6s linear infinite;
+  border-radius:2px;
+}
+@keyframes gradient-flow{0%{background-position:0 0;}100%{background-position:0 100%;}}
+.timeline-item{position:relative;margin-bottom:46px;}
+.timeline-item::before{
+  content:'';position:absolute;left:-40px;top:6px;width:13px;height:13px;border-radius:50%;
+  background:var(--bg);border:2.5px solid var(--cyan);
+  box-shadow:0 0 12px 2px rgba(35,230,207,0.5);
+}
+.tl-card{
+  padding:28px 30px;border-radius:16px;background:var(--card);border:1px solid var(--card-border);
+  transition:transform .35s cubic-bezier(.2,.9,.25,1), border-color .35s ease, box-shadow .35s ease;
+}
+.tl-card:hover{transform:translateX(14px);border-color:rgba(255,45,120,0.4);box-shadow:0 20px 44px -18px rgba(255,45,120,0.35);}
+.tl-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:6px;}
+.tl-role{font-family:var(--font-head);font-weight:700;font-size:19px;}
+.tl-date{font-size:12.5px;color:var(--amber);font-weight:600;letter-spacing:.5px;}
+.tl-org{font-size:14px;color:var(--muted);margin-bottom:14px;}
+.tl-org .loc{color:var(--muted-dim);}
+.tl-desc{font-size:14px;color:var(--muted);line-height:1.75;margin-bottom:16px;}
+.badge-row{display:flex;flex-wrap:wrap;gap:8px;}
+.badge{
+  font-size:11.5px;padding:5px 12px;border-radius:999px;font-weight:600;
+  background:rgba(35,230,207,0.08);border:1px solid rgba(35,230,207,0.3);color:var(--cyan);
+}
+
+/* ============ PROJECTS ============ */
+.projects-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:56px;}
+.project-card{
+  position:relative;padding:32px 26px;border-radius:18px;
+  background:linear-gradient(165deg,rgba(255,255,255,0.045),rgba(255,255,255,0.015));
+  border:1px solid var(--card-border);overflow:hidden;
+  transition:transform .4s cubic-bezier(.2,.9,.25,1), box-shadow .4s ease;
+}
+.project-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--pink),var(--cyan),var(--amber));
+  transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.2,.9,.25,1);
+}
+.project-card:hover{transform:translateY(-10px);box-shadow:0 30px 60px -24px rgba(75,60,240,0.5);}
+.project-card:hover::before{transform:scaleX(1);}
+.proj-emoji{font-size:34px;margin-bottom:18px;display:block;}
+.proj-name{font-family:var(--font-head);font-weight:700;font-size:18px;margin-bottom:10px;}
+.proj-desc{font-size:13.5px;color:var(--muted);line-height:1.7;margin-bottom:20px;}
+.proj-tags{display:flex;flex-wrap:wrap;gap:8px;}
+.proj-tags span{font-size:11px;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,0.05);color:var(--muted-dim);border:1px solid var(--card-border);}
+
+/* ============ EDUCATION & LANGUAGES ============ */
+.edu-lang-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:30px;margin-top:56px;align-items:start;}
+.edu-card{
+  padding:32px 30px;border-radius:18px;background:var(--card);border:1px solid var(--card-border);
+  position:relative;overflow:hidden;
+}
+.edu-card::after{
+  content:'';position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,178,56,0.18),transparent 70%);
+}
+.edu-degree{font-family:var(--font-head);font-weight:700;font-size:19px;margin-bottom:8px;}
+.edu-inst{color:var(--muted);font-size:14px;margin-bottom:4px;}
+.edu-dates{color:var(--muted-dim);font-size:12.5px;margin-bottom:18px;}
+.edu-honor{
+  display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--amber);
+  padding:8px 16px;border-radius:10px;background:rgba(255,178,56,0.08);border:1px solid rgba(255,178,56,0.3);
+}
+.lang-card{padding:26px;border-radius:18px;background:var(--card);border:1px solid var(--card-border);margin-bottom:18px;}
+.lang-top{display:flex;justify-content:space-between;margin-bottom:12px;}
+.lang-name{font-family:var(--font-head);font-weight:700;font-size:15px;}
+.lang-badge{
+  font-size:11px;font-weight:700;padding:4px 12px;border-radius:999px;
+  background:linear-gradient(100deg,var(--indigo),var(--pink));color:#fff;
+}
+.lang-bar-track{height:6px;border-radius:6px;background:rgba(255,255,255,0.06);overflow:hidden;}
+.lang-bar-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--cyan),var(--amber));width:0%;transition:width 1.4s cubic-bezier(.2,.9,.25,1);}
+
+/* ============ COURSEWORK TABLE ============ */
+.courses-table{margin-top:56px;border-radius:18px;overflow:hidden;border:1px solid var(--card-border);}
+.course-row{
+  display:grid;grid-template-columns:1fr 110px 130px;align-items:center;gap:16px;
+  padding:16px 24px;background:var(--card);border-bottom:1px solid var(--card-border);
+  transition:background .3s ease, transform .3s ease;
+}
+.course-row:last-child{border-bottom:none;}
+.course-row:hover{background:rgba(255,255,255,0.05);transform:translateX(6px);}
+.course-row.head{
+  background:rgba(255,255,255,0.06);font-family:var(--font-head);font-weight:700;
+  font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted-dim);
+}
+.course-name{font-size:14px;font-weight:500;}
+.course-hours{font-size:13px;color:var(--muted);}
+.grade{
+  display:inline-flex;justify-self:start;font-size:11.5px;font-weight:700;padding:5px 13px;
+  border-radius:999px;letter-spacing:.3px;
+}
+.grade.excellent{background:rgba(35,230,207,0.1);border:1px solid rgba(35,230,207,0.35);color:var(--cyan);}
+.grade.vgood{background:rgba(255,178,56,0.1);border:1px solid rgba(255,178,56,0.35);color:var(--amber);}
+.grade.good{background:rgba(255,45,120,0.1);border:1px solid rgba(255,45,120,0.35);color:var(--pink);}
+@media (max-width:640px){
+  .course-row{grid-template-columns:1fr 80px;}
+  .course-row .course-hours{display:none;}
+  .course-row.head .course-hours{display:none;}
+}
+
+/* ============ CONTACT ============ */
+.contact-grid{display:grid;grid-template-columns:1fr .8fr;gap:60px;margin-top:56px;align-items:center;}
+.contact-item{
+  display:flex;align-items:center;gap:18px;padding:20px 24px;border-radius:14px;
+  background:var(--card);border:1px solid var(--card-border);margin-bottom:16px;
+  transition:transform .3s cubic-bezier(.2,.9,.25,1), border-color .3s ease;
+}
+.contact-item:hover{transform:translateX(12px);border-color:var(--cyan);}
+.contact-icon{
+  width:44px;height:44px;border-radius:12px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:19px;
+  background:linear-gradient(135deg,var(--indigo),var(--pink));
+}
+.contact-label{font-size:11px;color:var(--muted-dim);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px;}
+.contact-value{font-size:14.5px;font-weight:500;}
+.ripple-wrap{position:relative;display:flex;align-items:center;justify-content:center;height:340px;}
+.ripple-ring{
+  position:absolute;border-radius:50%;border:1.5px solid rgba(35,230,207,0.45);
+  animation:ripple 3s cubic-bezier(.2,.7,.4,1) infinite;
+}
+.ripple-ring:nth-child(2){animation-delay:1s;border-color:rgba(255,45,120,0.45);}
+.ripple-ring:nth-child(3){animation-delay:2s;border-color:rgba(255,178,56,0.45);}
+@keyframes ripple{
+  0%{width:120px;height:120px;opacity:.9;}
+  100%{width:340px;height:340px;opacity:0;}
+}
+.ripple-avatar{
+  position:relative;width:130px;height:130px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-head);font-weight:800;font-size:38px;
+  background:linear-gradient(135deg,var(--indigo),var(--pink));
+  animation:pulse-avatar 2.6s ease-in-out infinite;
+  box-shadow:0 0 50px -6px rgba(255,45,120,0.6);
+}
+@keyframes pulse-avatar{0%,100%{transform:scale(1);}50%{transform:scale(1.06);}}
+
+footer{
+  text-align:center;padding:40px 8vw 50px;color:var(--muted-dim);font-size:12.5px;
+  border-top:1px solid var(--card-border);
+}
+footer span{color:var(--pink);}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr;}
+  .hero-card-wrap{height:340px;margin-top:20px;}
+  .skills-cols{grid-template-columns:1fr;}
+  .projects-grid{grid-template-columns:1fr 1fr;}
+  .edu-lang-grid{grid-template-columns:1fr;}
+  .contact-grid{grid-template-columns:1fr;}
+  .ripple-wrap{height:260px;}
+}
+@media (max-width:640px){
+  section{padding:100px 6vw;}
+  .nav-links{
+    position:fixed;top:64px;right:0;left:0;background:rgba(10,9,18,0.97);
+    flex-direction:column;padding:26px 6vw;gap:20px;
+    backdrop-filter:blur(16px);
+    transform:translateY(-130%);transition:transform .4s cubic-bezier(.2,.9,.25,1);
+    border-bottom:1px solid var(--card-border);
+  }
+  .nav-links.open{transform:translateY(0);}
+  .nav-toggle{display:flex;}
+  .projects-grid{grid-template-columns:1fr;}
+  .timeline{padding-left:30px;}
+  .timeline-item::before{left:-30px;}
+  .card-stats{flex-wrap:wrap;gap:14px;}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+}
+</style>
+</head>
+<body>
+
+<div class="noise"></div>
+<canvas id="particle-canvas"></canvas>
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-initials">AS</div>
+  <div class="loader-bar-track"><div class="loader-bar-fill"></div></div>
+  <div class="loader-sub">Loading Portfolio</div>
+</div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div class="nav-logo">Al Hassan <span>Said</span></div>
+  <div class="nav-links" id="navLinks">
+    <a href="#hero" class="nav-link">Home</a>
+    <a href="#skills" class="nav-link">Skills</a>
+    <a href="#experience" class="nav-link">Experience</a>
+    <a href="#projects" class="nav-link">Research</a>
+    <a href="#education" class="nav-link">Education</a>
+    <a href="#courses" class="nav-link">Courses</a>
+    <a href="#contact" class="nav-link">Contact</a>
+  </div>
+  <div class="nav-toggle" id="navToggle"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="section-inner hero-grid">
+    <div>
+      <div class="avail-tag reveal"><span class="avail-dot"></span> Open to Environmental Consulting Roles — KSA</div>
+      <h1 class="hero-name reveal">Al Hassan Said</h1>
+      <p class="hero-role reveal">Environmental Specialist <span class="accent">·</span> Marine Science Graduate</p>
+      <p class="hero-text reveal">First-ranked Marine &amp; Environmental Sciences graduate from Al-Azhar University, with field-tested experience in coral reef monitoring, environmental impact assessment, and sustainable aquaculture across the Red Sea's protected areas.</p>
+      <div class="cta-row reveal">
+        <a href="#contact" class="btn btn-primary">Get In Touch →</a>
+        <a href="#experience" class="btn btn-ghost">View Field Experience</a>
+      </div>
+    </div>
+    <div class="hero-card-wrap reveal right">
+      <div class="hero-orb"></div>
+      <div class="hero-ring"></div>
+      <div class="hero-ring ring2"></div>
+      <div class="hero-card">
+        <div class="card-avatar">AS</div>
+        <div class="card-name">Al Hassan Said</div>
+        <div class="card-role">Environmental &amp; Marine Specialist</div>
+        <div class="card-stats">
+          <div><span class="stat-num">1st</span><span class="stat-label">CLASS RANK</span></div>
+          <div><span class="stat-num">20+</span><span class="stat-label">CERTIFICATIONS</span></div>
+          <div><span class="stat-num">2026</span><span class="stat-label">GRADUATE</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="marquee-wrap reveal">
+    <div class="marquee-track">
+      <span>Reef Resilience Network</span>
+      <span>NIOF</span>
+      <span>CLAR · ARC</span>
+      <span>Ain Elbeeah</span>
+      <span>DialoGreen</span>
+      <span>Shabab Mostadam</span>
+      <span>AAEF</span>
+      <span>Ministry of Environment · KSA</span>
+      <span>Horizon Academy MENA</span>
+      <span>Lakes &amp; Fish Resources Protection Agency</span>
+      <!-- duplicate for seamless loop -->
+      <span>Reef Resilience Network</span>
+      <span>NIOF</span>
+      <span>CLAR · ARC</span>
+      <span>Ain Elbeeah</span>
+      <span>DialoGreen</span>
+      <span>Shabab Mostadam</span>
+      <span>AAEF</span>
+      <span>Ministry of Environment · KSA</span>
+      <span>Horizon Academy MENA</span>
+      <span>Lakes &amp; Fish Resources Protection Agency</span>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-inner">
+    <span class="eyebrow reveal">Capabilities</span>
+    <h2 class="section-title reveal">Skills &amp; Expertise</h2>
+    <p class="section-desc reveal">A field-and-lab skill set spanning ecological survey methods, environmental data analysis, and consulting-ready business development.</p>
+
+    <div class="skills-cols">
+      <div class="skill-group reveal">
+        <h3>Environmental &amp; Field</h3>
+        <div class="skill-item"><div class="skill-top"><span>Coral Reef Monitoring (Reef Check / LIT)</span><span>92%</span></div><div class="skill-track"><div class="skill-fill" data-fill="92"></div></div></div>
+        <div class="skill-item"><div class="skill-top"><span>Environmental Impact Assessment</span><span>90%</span></div><div class="skill-track"><div class="skill-fill" data-fill="90"></div></div></div>
+        <div class="skill-item"><div class="skill-top"><span>Water Quality &amp; Physico-Chemical Analysis</span><span>88%</span></div><div class="skill-track"><div class="skill-fill" data-fill="88"></div></div></div>
+        <div class="skill-item"><div class="skill-top"><span>Plankton &amp; Benthos Sampling</span><span>85%</span></div><div class="skill-track"><div class="skill-fill" data-fill="85"></div></div></div>
+        <div class="skill-item"><div class="skill-top"><span>Marine Habitat Mapping / GIS</span><span>80%</span></div><div class="skill-track"><div class="skill-fill" data-fill="80"></div></div></div>
+      </div>
+      <div class="skill-group reveal">
+        <h3>Digital &amp; Data</h3>
+        <div class="skill-item"><div class="skill-top"><span>Scientific Report Writing</span><span>90%</span></div><div class="skill-track"><div class="skill-fill" data-fill="90"></div></div></div>
+        <div class="skill-item"><div class="skill-top"><span>Excel &amp; Power BI</span><span>85%</span></div><div class="skill-track"><div class="skill-fill" data-fill="85"></div></div></div>
+        <div class="skill-item"><div class="skill-top"><span>Statistical Analysis (ANOVA, Tukey HSD)</span><span>82%</span></div><div class="skill-track"><div class="skill-fill" data-fill="82"></div></div></div>
+        <div class="skill-item"><div class="skill-top"><span>QGIS Spatial Mapping</span><span>78%</span></div><div class="skill-track"><div class="skill-fill" data-fill="78"></div></div></div>
+        <div class="skill-item"><div class="skill-top"><span>AI Tools &amp; Prompt Engineering</span><span>75%</span></div><div class="skill-track"><div class="skill-fill" data-fill="75"></div></div></div>
+      </div>
+      <div class="skill-group reveal">
+        <h3>Consulting &amp; Business</h3>
+        <div class="skill-item"><div class="skill-top"><span>Client Acquisition &amp; Stakeholder Mgmt</span><span>78%</span></div><div class="skill-track"><div class="skill-fill" data-fill="78"></div></div></div>
+        <div class="skill-item"><div class="skill-top"><span>Commercial Proposal Writing</span><span>76%</span></div><div class="skill-track"><div class="skill-fill" data-fill="76"></div></div></div>
+        <div class="skill-item"><div class="skill-top"><span>B2B Sales &amp; Negotiation</span><span>72%</span></div><div class="skill-track"><div class="skill-fill" data-fill="72"></div></div></div>
+        <div class="skill-item"><div class="skill-top"><span>Lead Generation &amp; Funnel Optimization</span><span>70%</span></div><div class="skill-track"><div class="skill-fill" data-fill="70"></div></div></div>
+        <div class="skill-item"><div class="skill-top"><span>Digital Marketing &amp; Content Strategy</span><span>68%</span></div><div class="skill-track"><div class="skill-fill" data-fill="68"></div></div></div>
+      </div>
+    </div>
+
+    <div class="chip-cloud reveal">
+      <div class="chip">QGIS</div><div class="chip">Power BI</div><div class="chip">Microsoft Excel</div>
+      <div class="chip">Reef Check</div><div class="chip">Line Intercept Transect</div><div class="chip">Coral Watch Health Chart</div>
+      <div class="chip">ISO 14001 EMS</div><div class="chip">ISO 9001</div><div class="chip">ISO 45001</div>
+      <div class="chip">Environmental Impact Assessment</div><div class="chip">RAS Systems</div><div class="chip">Biosecurity Monitoring</div>
+      <div class="chip">ANOVA / Tukey HSD</div><div class="chip">GHG Accounting</div><div class="chip">Carbon Footprinting</div>
+      <div class="chip">GIS Spatial Analysis</div><div class="chip">Scientific Reporting</div><div class="chip">Blue Economy</div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-inner">
+    <span class="eyebrow reveal">Field Record</span>
+    <h2 class="section-title reveal">Experience</h2>
+    <p class="section-desc reveal">Hands-on training across coastal protected areas and commercial aquaculture facilities.</p>
+
+    <div class="timeline">
+      <div class="timeline-item reveal left">
+        <div class="tl-card">
+          <div class="tl-top"><span class="tl-role">Aquaculture Field Trainee</span><span class="tl-date">APRIL 2026</span></div>
+          <div class="tl-org">Central Laboratory for Aquaculture Research (CLAR), Abbassa <span class="loc">· Abbassa, Egypt</span></div>
+          <p class="tl-desc">Trained in hatchery operations, recirculating aquaculture system (RAS) management, and environmental monitoring protocols for commercial fish production. Applied water quality management and biosecurity monitoring within controlled aquaculture environments, with practical exposure to sustainable fish production, feed management, and environmental impact mitigation.</p>
+          <div class="badge-row">
+            <span class="badge">RAS Management</span><span class="badge">Biosecurity Monitoring</span><span class="badge">Feed Management</span><span class="badge">Water Quality Control</span>
+          </div>
+        </div>
+      </div>
+      <div class="timeline-item reveal left">
+        <div class="tl-card">
+          <div class="tl-top"><span class="tl-role">Marine Environmental Field Trainee</span><span class="tl-date">JANUARY 2026</span></div>
+          <div class="tl-org">Ras Mohammed &amp; Nabq Protected Area <span class="loc">· Red Sea, South Sinai, Egypt</span></div>
+          <p class="tl-desc">Conducted coral reef monitoring and bleaching assessments using Reef Check, LIT, and Coral Watch methodologies. Performed Environmental Impact Assessments across coral reef, seagrass, and mangrove ecosystems; ran physico-chemical water quality analysis and collected plankton/benthos samples for taxonomic identification.</p>
+          <div class="badge-row">
+            <span class="badge">Reef Check / LIT</span><span class="badge">EIA</span><span class="badge">Water Quality Analysis</span><span class="badge">Plankton &amp; Benthos Sampling</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS / RESEARCH -->
+<section id="projects">
+  <div class="section-inner">
+    <span class="eyebrow reveal">Research</span>
+    <h2 class="section-title reveal">Featured Research</h2>
+    <p class="section-desc reveal">Graduation research and collaborative field studies in sustainable aquaculture and freshwater ecology.</p>
+
+    <div class="projects-grid">
+      <div class="project-card reveal">
+        <span class="proj-emoji">🧪</span>
+        <div class="proj-name">Plasma-Activated Water (PAW) Disinfection</div>
+        <p class="proj-desc">Graduation research evaluating PAW as an eco-friendly disinfection strategy to enhance Artemia cyst hatchability, reducing reliance on chemical disinfectants in commercial hatcheries. Included microbial contamination assessment and statistical evaluation of treatment efficacy.</p>
+        <div class="proj-tags"><span>Sustainable Aquaculture</span><span>ANOVA</span><span>Hatchery Systems</span></div>
+      </div>
+      <div class="project-card reveal">
+        <span class="proj-emoji">🌊</span>
+        <div class="proj-name">Canal Lining &amp; Aquatic Biodiversity</div>
+        <p class="proj-desc">Collaborative comparative ecological assessment of canal lining's impact on freshwater biodiversity in irrigation canals — sampling plankton, floating vegetation, and snails, and analysing variation in flow, turbidity, and habitat complexity between lined and unlined canals.</p>
+        <div class="proj-tags"><span>Freshwater Ecology</span><span>Field Sampling</span><span>Biodiversity</span></div>
+      </div>
+      <div class="project-card reveal">
+        <span class="proj-emoji">🐠</span>
+        <div class="proj-name">Red Sea Reef Health Surveys</div>
+        <p class="proj-desc">Field-based reef health and biodiversity surveys across Ras Mohammed &amp; Nabq using Reef Check and LIT protocols, mapping coral, seagrass, and mangrove habitat condition alongside anthropogenic pressure documentation.</p>
+        <div class="proj-tags"><span>Reef Check</span><span>Habitat Mapping</span><span>EIA</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION & LANGUAGES -->
+<section id="education">
+  <div class="section-inner">
+    <span class="eyebrow reveal">Academics</span>
+    <h2 class="section-title reveal">Education &amp; Languages</h2>
+
+    <div class="edu-lang-grid">
+      <div class="edu-card reveal left">
+        <div class="edu-degree">B.Sc. Marine &amp; Environmental Sciences</div>
+        <div class="edu-inst">Al-Azhar University, Cairo, Egypt</div>
+        <div class="edu-dates">2022 – 2026</div>
+        <div class="edu-honor">🏆 Graduated 1st in Class — Highest Academic Ranking in Cohort</div>
+        <p class="tl-desc" style="margin-top:18px;">Key coursework: Marine Ecology, Oceanography, Environmental Studies, Pollution, Benthos, Plankton, Applied Statistics, Marine Physiology, Fish Biology, Aquaculture, Marine Geology, Marine Chemistry, Marine Physics.</p>
+      </div>
+      <div class="reveal right">
+        <div class="lang-card">
+          <div class="lang-top"><span class="lang-name">Arabic</span><span class="lang-badge">NATIVE</span></div>
+          <div class="lang-bar-track"><div class="lang-bar-fill" data-fill="100"></div></div>
+        </div>
+        <div class="lang-card">
+          <div class="lang-top"><span class="lang-name">English</span><span class="lang-badge">B2 · INTERMEDIATE</span></div>
+          <div class="lang-bar-track"><div class="lang-bar-fill" data-fill="65"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COURSEWORK -->
+<section id="courses">
+  <div class="section-inner">
+    <span class="eyebrow reveal">Transcript</span>
+    <h2 class="section-title reveal">Core Coursework</h2>
+    <p class="section-desc reveal">Specialization courses completed as part of the B.Sc. in Marine &amp; Environmental Sciences, Al-Azhar University.</p>
+
+    <div class="courses-table reveal">
+      <div class="course-row head"><span>Course</span><span class="course-hours">Hours</span><span>Grade</span></div>
+      <div class="course-row"><span class="course-name">Fish Biology 1</span><span class="course-hours">120 hrs</span><span class="grade excellent">Excellent</span></div>
+      <div class="course-row"><span class="course-name">Marine Ecology &amp; Fauna</span><span class="course-hours">120 hrs</span><span class="grade excellent">Excellent</span></div>
+      <div class="course-row"><span class="course-name">Oceanography</span><span class="course-hours">120 hrs</span><span class="grade excellent">Excellent</span></div>
+      <div class="course-row"><span class="course-name">Environmental Studies &amp; Issues</span><span class="course-hours">30 hrs</span><span class="grade excellent">Excellent</span></div>
+      <div class="course-row"><span class="course-name">Marine Physics</span><span class="course-hours">45 hrs</span><span class="grade excellent">Excellent</span></div>
+      <div class="course-row"><span class="course-name">Marine Geology</span><span class="course-hours">45 hrs</span><span class="grade excellent">Excellent</span></div>
+      <div class="course-row"><span class="course-name">Marine Chemistry</span><span class="course-hours">120 hrs</span><span class="grade good">Good</span></div>
+      <div class="course-row"><span class="course-name">Organic Chemistry</span><span class="course-hours">120 hrs</span><span class="grade good">Good</span></div>
+      <div class="course-row"><span class="course-name">Benthos</span><span class="course-hours">120 hrs</span><span class="grade excellent">Excellent</span></div>
+      <div class="course-row"><span class="course-name">Plankton</span><span class="course-hours">120 hrs</span><span class="grade excellent">Excellent</span></div>
+      <div class="course-row"><span class="course-name">Marine Products Manufacturing</span><span class="course-hours">120 hrs</span><span class="grade excellent">Excellent</span></div>
+      <div class="course-row"><span class="course-name">Computer Science 1</span><span class="course-hours">45 hrs</span><span class="grade vgood">Very Good</span></div>
+      <div class="course-row"><span class="course-name">Fish Biology 2</span><span class="course-hours">120 hrs</span><span class="grade excellent">Excellent</span></div>
+      <div class="course-row"><span class="course-name">Marine Physiology</span><span class="course-hours">120 hrs</span><span class="grade excellent">Excellent</span></div>
+      <div class="course-row"><span class="course-name">Computer Science 2</span><span class="course-hours">45 hrs</span><span class="grade excellent">Excellent</span></div>
+      <div class="course-row"><span class="course-name">Pollution</span><span class="course-hours">120 hrs</span><span class="grade excellent">Excellent</span></div>
+      <div class="course-row"><span class="course-name">Aquaculture</span><span class="course-hours">120 hrs</span><span class="grade excellent">Excellent</span></div>
+      <div class="course-row"><span class="course-name">Parasitology</span><span class="course-hours">120 hrs</span><span class="grade excellent">Excellent</span></div>
+      <div class="course-row"><span class="course-name">Applied Statistics</span><span class="course-hours">45 hrs</span><span class="grade good">Good</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-inner contact-grid">
+    <div>
+      <span class="eyebrow reveal">Let's Talk</span>
+      <h2 class="section-title reveal">Get In Touch</h2>
+      <p class="section-desc reveal" style="margin-bottom:36px;">Open to environmental consulting opportunities in Saudi Arabia and across the region.</p>
+
+      <a href="mailto:alhassansaidooo@gmail.com" class="contact-item reveal">
+        <div class="contact-icon">✉️</div>
+        <div><div class="contact-label">Email</div><div class="contact-value">alhassansaidooo@gmail.com</div></div>
+      </a>
+      <a href="https://wa.me/201121623305" target="_blank" rel="noopener" class="contact-item reveal">
+        <div class="contact-icon">💬</div>
+        <div><div class="contact-label">WhatsApp</div><div class="contact-value">+20 112 162 3305</div></div>
+      </a>
+      <a href="https://wa.me/201030653981" target="_blank" rel="noopener" class="contact-item reveal">
+        <div class="contact-icon">💬</div>
+        <div><div class="contact-label">WhatsApp</div><div class="contact-value">+20 103 065 3981</div></div>
+      </a>
+      <div class="contact-item reveal">
+        <div class="contact-icon">📍</div>
+        <div><div class="contact-label">Location</div><div class="contact-value">Cairo, Egypt</div></div>
+      </div>
+      <a href="https://www.linkedin.com/in/al-hassan-said-63ab18356?utm_source=share_via&utm_content=profile&utm_medium=member_android" target="_blank" rel="noopener" class="contact-item reveal">
+        <div class="contact-icon">🔗</div>
+        <div><div class="contact-label">LinkedIn</div><div class="contact-value">Al hassan Said</div></div>
+      </a>
+    </div>
+
+    <div class="ripple-wrap reveal right">
+      <div class="ripple-ring"></div>
+      <div class="ripple-ring"></div>
+      <div class="ripple-ring"></div>
+      <div class="ripple-avatar">AS</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  Designed &amp; built for <span>Al Hassan Said</span> — Environmental Specialist &amp; Marine Science Graduate © 2026
+</footer>
+
+<script>
+/* ============ LOADER ============ */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 2000);
+});
+
+/* ============ CUSTOM CURSOR ============ */
+const dot = document.getElementById('cursorDot');
+const ring = document.getElementById('cursorRing');
+let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+window.addEventListener('mousemove', e => {
+  mouseX = e.clientX; mouseY = e.clientY;
+  dot.style.left = mouseX + 'px'; dot.style.top = mouseY + 'px';
+});
+function animateRing(){
+  ringX += (mouseX - ringX) * 0.16;
+  ringY += (mouseY - ringY) * 0.16;
+  ring.style.left = ringX + 'px'; ring.style.top = ringY + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+document.querySelectorAll('a, .chip, .project-card, .btn, .contact-item, .tl-card').forEach(el => {
+  el.addEventListener('mouseenter', () => ring.classList.add('active'));
+  el.addEventListener('mouseleave', () => ring.classList.remove('active'));
+});
+
+/* ============ NAV MOBILE TOGGLE ============ */
+const navToggle = document.getElementById('navToggle');
+const navLinks = document.getElementById('navLinks');
+navToggle.addEventListener('click', () => navLinks.classList.toggle('open'));
+document.querySelectorAll('.nav-link').forEach(l => l.addEventListener('click', () => navLinks.classList.remove('open')));
+
+/* ============ PARTICLE CANVAS ============ */
+const canvas = document.getElementById('particle-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+const COLORS = ['#4b3cf0', '#ff2d78', '#23e6cf', '#ffb238'];
+
+function resize(){
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+function initParticles(){
+  particles = [];
+  const count = Math.min(90, Math.floor((W*H)/16000));
+  for(let i=0;i<count;i++){
+    particles.push({
+      x: Math.random()*W,
+      y: Math.random()*H,
+      vx: (Math.random()-0.5)*0.35,
+      vy: (Math.random()-0.5)*0.35,
+      r: Math.random()*1.8+1,
+      color: COLORS[Math.floor(Math.random()*COLORS.length)]
+    });
+  }
+}
+initParticles();
+window.addEventListener('resize', initParticles);
+
+let docHeight = document.documentElement.scrollHeight;
+window.addEventListener('resize', () => docHeight = document.documentElement.scrollHeight);
+
+function drawParticles(){
+  ctx.clearRect(0,0,W,H);
+  for(let p of particles){
+    p.x += p.vx; p.y += p.vy;
+    if(p.x < 0 || p.x > W) p.vx *= -1;
+    if(p.y < 0 || p.y > H) p.vy *= -1;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = 0.8;
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      const a = particles[i], b = particles[j];
+      const dx = a.x-b.x, dy = a.y-b.y;
+      const dist = Math.sqrt(dx*dx+dy*dy);
+      if(dist < 130){
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = a.color;
+        ctx.globalAlpha = (1 - dist/130) * 0.22;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+/* ============ SCROLL REVEAL ============ */
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      entry.target.classList.add('in');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.15 });
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+/* ============ SKILL BARS ON SCROLL ============ */
+const skillObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      const fill = entry.target;
+      const val = fill.getAttribute('data-fill');
+      fill.style.width = val + '%';
+      fill.classList.add('filled');
+      skillObserver.unobserve(fill);
+    }
+  });
+}, { threshold: 0.4 });
+document.querySelectorAll('.skill-fill, .lang-bar-fill').forEach(el => skillObserver.observe(el));
+
+/* ============ NAV ACTIVE LINK ON SCROLL (subtle highlight) ============ */
+const sections = document.querySelectorAll('section[id]');
+const navA = document.querySelectorAll('.nav-link');
+const navObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if(entry.isIntersecting){
+      navA.forEach(a => a.style.color = '');
+      const active = document.querySelector('.nav-link[href="#'+entry.target.id+'"]');
+      if(active) active.style.color = 'var(--cyan)';
+    }
+  });
+}, { threshold: 0.5 });
+sections.forEach(s => navObserver.observe(s));
+</script>
+</body>
+</html>
